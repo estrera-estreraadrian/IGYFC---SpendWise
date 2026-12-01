@@ -1,0 +1,454 @@
+mongosh
+
+use NewDEMO
+
+db.createCollection("accounts");
+db.createCollection("categories");
+db.createCollection("transactions");
+db.createCollection("budgets");
+db.createCollection("savingsGoals");
+db.createCollection("savingsAllocations");
+db.createCollection("recurringExpenses");
+
+db.accounts.insertOne({
+    name: "",
+    email: "",
+    passwordHash: "",
+    createdAt: new Date()
+});
+
+db.accounts.find();
+
+db.categories.insertOne({
+    userId: db.accounts.findOne({ email: "" })._id,
+    name: "",
+    type: "EXPENSE",
+    icon: "",
+    createdAt: new Date()
+});
+
+db.categories.find();
+
+db.transactions.insertOne({
+    userId: db.accounts.findOne({ email: "" })._id,
+    type: "EXPENSE",
+    amount: 0,
+    description: "",
+    categoryId: db.categories.findOne({
+        userId: db.accounts.findOne({ email: "" })._id
+    })._id,
+    financialContext: "",
+    date: new Date(),
+    recurringExpenseId: null,
+    createdAt: new Date()
+});
+
+db.transactions.find();
+
+db.budgets.insertOne({
+    userId: db.accounts.findOne({ email: "" })._id,
+    categoryId: null,
+    name: "",
+    description: "",
+    startDate: new Date(),
+    endDate: new Date(),
+    amountLimit: 0,
+    createdAt: new Date()
+});
+
+db.budgets.find();
+
+db.savingsGoals.insertOne({
+    userId: db.accounts.findOne({ email: "" })._id,
+    name: "",
+    description: "",
+    targetAmount: 0,
+    currentAmount: 0,
+    targetDate: null,
+    status: "ACTIVE",
+    createdAt: new Date()
+});
+
+db.savingsGoals.find();
+
+db.savingsAllocations.insertOne({
+    userId: db.accounts.findOne({ email: "" })._id,
+    savingsGoalId: db.savingsGoals.findOne({
+        userId: db.accounts.findOne({ email: "" })._id
+    })._id,
+    amount: 0,
+    date: new Date(),
+    createdAt: new Date()
+});
+
+db.savingsAllocations.find();
+
+db.recurringExpenses.insertOne({
+    userId: db.accounts.findOne({ email: "" })._id,
+    name: "",
+    description: "",
+    amount: 0,
+    categoryId: db.categories.findOne({
+        userId: db.accounts.findOne({ email: "" })._id
+    })._id,
+    financialContext: "",
+    frequency: "MONTHLY",
+    nextDueDate: new Date(),
+    endDate: null,
+    isActive: true,
+    createdAt: new Date()
+});
+
+db.recurringExpenses.find();
+
+db.accounts.find();
+
+db.categories.find();
+
+db.transactions.find();
+
+db.budgets.find();
+
+db.savingsGoals.find();
+
+db.savingsAllocations.find();
+
+db.recurringExpenses.find();
+
+db.accounts.updateOne(
+    { email: "" },
+    {
+        $set: {
+            name: ""
+        }
+    }
+);
+
+db.categories.updateOne(
+    { userId: db.accounts.findOne({ email: "" })._id },
+    {
+        $set: {
+            name: ""
+        }
+    }
+);
+
+db.transactions.updateOne(
+    { userId: db.accounts.findOne({ email: "" })._id },
+    {
+        $set: {
+            amount: 0,
+            description: ""
+        }
+    }
+);
+
+db.budgets.updateOne(
+    { userId: db.accounts.findOne({ email: "" })._id },
+    {
+        $set: {
+            amountLimit: 0
+        }
+    }
+);
+
+db.savingsGoals.updateOne(
+    { userId: db.accounts.findOne({ email: "" })._id },
+    {
+        $set: {
+            targetAmount: 0
+        }
+    }
+);
+
+db.recurringExpenses.updateOne(
+    { userId: db.accounts.findOne({ email: "" })._id },
+    {
+        $set: {
+            amount: 0
+        }
+    }
+);
+
+db.categories.deleteOne({
+    userId: db.accounts.findOne({ email: "" })._id
+});
+
+db.transactions.deleteOne({
+    userId: db.accounts.findOne({ email: "" })._id
+});
+
+db.budgets.deleteOne({
+    userId: db.accounts.findOne({ email: "" })._id
+});
+
+db.savingsGoals.deleteOne({
+    userId: db.accounts.findOne({ email: "" })._id
+});
+
+db.savingsAllocations.deleteOne({
+    userId: db.accounts.findOne({ email: "" })._id
+});
+
+db.recurringExpenses.deleteOne({
+    userId: db.accounts.findOne({ email: "" })._id
+});
+
+db.transactions.find({
+    type: "EXPENSE"
+});
+
+db.transactions.find({
+    type: "INCOME"
+});
+
+db.transactions.find({
+    amount: { $gte: 1000 }
+});
+
+db.savingsGoals.find({
+    status: "ACTIVE"
+});
+
+db.recurringExpenses.find({
+    isActive: true
+});
+
+db.transactions.find().sort({
+    date: -1
+});
+
+db.transactions.find().sort({
+    amount: -1
+});
+
+db.budgets.find().sort({
+    startDate: -1
+});
+
+db.savingsGoals.find().sort({
+    targetDate: 1
+});
+
+db.transactions.aggregate([
+    {
+        $group: {
+            _id: "$type",
+            total: {
+                $sum: "$amount"
+            }
+        }
+    }
+]);
+
+db.budgets.aggregate([
+    {
+        $lookup: {
+            from: "transactions",
+            localField: "categoryId",
+            foreignField: "categoryId",
+            as: "transactions"
+        }
+    },
+    {
+        $project: {
+            name: 1,
+            amountLimit: 1,
+            spent: {
+                $sum: {
+                    $map: {
+                        input: {
+                            $filter: {
+                                input: "$transactions",
+                                as: "transaction",
+                                cond: {
+                                    $and: [
+                                        {
+                                            $eq: [
+                                                "$$transaction.userId",
+                                                "$userId"
+                                            ]
+                                        },
+                                        {
+                                            $eq: [
+                                                "$$transaction.type",
+                                                "EXPENSE"
+                                            ]
+                                        },
+                                        {
+                                            $gte: [
+                                                "$$transaction.date",
+                                                "$startDate"
+                                            ]
+                                        },
+                                        {
+                                            $lte: [
+                                                "$$transaction.date",
+                                                "$endDate"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        as: "transaction",
+                        in: "$$transaction.amount"
+                    }
+                }
+            }
+        }
+    },
+    {
+        $project: {
+            name: 1,
+            amountLimit: 1,
+            spent: 1,
+            remaining: {
+                $subtract: [
+                    "$amountLimit",
+                    "$spent"
+                ]
+            }
+        }
+    }
+]);
+
+db.savingsGoals.aggregate([
+    {
+        $lookup: {
+            from: "savingsAllocations",
+            localField: "_id",
+            foreignField: "savingsGoalId",
+            as: "allocations"
+        }
+    },
+    {
+        $project: {
+            name: 1,
+            targetAmount: 1,
+            currentAmount: 1,
+            allocatedAmount: {
+                $sum: {
+                    $map: {
+                        input: {
+                            $filter: {
+                                input: "$allocations",
+                                as: "allocation",
+                                cond: {
+                                    $eq: [
+                                        "$$allocation.userId",
+                                        "$userId"
+                                    ]
+                                }
+                            }
+                        },
+                        as: "allocation",
+                        in: "$$allocation.amount"
+                    }
+                }
+            }
+        }
+    },
+    {
+        $project: {
+            name: 1,
+            targetAmount: 1,
+            totalSaved: {
+                $add: [
+                    "$currentAmount",
+                    "$allocatedAmount"
+                ]
+            },
+            progress: {
+                $cond: [
+                    {
+                        $gt: [
+                            "$targetAmount",
+                            0
+                        ]
+                    },
+                    {
+                        $multiply: [
+                            {
+                                $divide: [
+                                    {
+                                        $add: [
+                                            "$currentAmount",
+                                            "$allocatedAmount"
+                                        ]
+                                    },
+                                    "$targetAmount"
+                                ]
+                            },
+                            100
+                        ]
+                    },
+                    0
+                ]
+            }
+        }
+    }
+]);
+
+db.transactions.aggregate([
+    {
+        $group: {
+            _id: {
+                year: {
+                    $year: "$date"
+                },
+                month: {
+                    $month: "$date"
+                },
+                type: "$type"
+            },
+            total: {
+                $sum: "$amount"
+            }
+        }
+    },
+    {
+        $sort: {
+            "_id.year": 1,
+            "_id.month": 1
+        }
+    }
+]);
+
+db.transactions.aggregate([
+    {
+        $match: {
+            type: "EXPENSE"
+        }
+    },
+    {
+        $group: {
+            _id: {
+                year: {
+                    $year: "$date"
+                },
+                month: {
+                    $month: "$date"
+                }
+            },
+            monthlyExpense: {
+                $sum: "$amount"
+            }
+        }
+    },
+    {
+        $group: {
+            _id: null,
+            averageMonthlyExpense: {
+                $avg: "$monthlyExpense"
+            }
+        }
+    },
+    {
+        $project: {
+            _id: 0,
+            averageMonthlyExpense: 1,
+            nextMonthForecast: "$averageMonthlyExpense"
+        }
+    }
+]);
