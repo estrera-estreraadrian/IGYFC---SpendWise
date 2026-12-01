@@ -65,3 +65,60 @@ body {
     background-color: #183b38;
     color: #55dda8;
 }
+
+.content {
+    background-color: #dadada;
+}
+
+.nav {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    font-family: "Inter", sans-serif;
+    padding: 0.5rem 1rem;
+    background-color: white;
+
+}
+
+.boxed-in {
+    border: 1px solid gray;
+    border-radius: 8px;
+    padding: 0.5rem;
+
+}
+
+.workspace {
+    display: flex;
+    flex-direction: row;
+    gap: 0.5rem;
+    align-items: center;
+    border: 1px solid #e8edf2;
+    border-radius: 16px;
+    padding: 0.5rem 1rem;
+}
+
+.workspace-details {
+    display: flex;
+    flex-direction: column;
+    p {
+        font-size: 12px;
+        margin: 0;
+    }
+    h5 {
+        margin: 0;
+    }
+}
+
+.notif-profile {
+    display: flex;
+    gap: 4px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.bg-icon {
+    border-radius: 8px;
+    padding: 0.5rem;
+    background-color: #e8f7f0;
+    color: #50af8e;
+}
