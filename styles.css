@@ -121,4 +121,85 @@ body {
     padding: 0.5rem;
     background-color: #e8f7f0;
     color: #50af8e;
+    height: fit-content;
+}
+
+.content-box {
+    display: flex;
+    flex-direction: column;
+    margin: 2rem 4rem;
+}
+
+.transaction-headings {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.button-container-horizontal {
+    display: flex;
+    flex-direction: row;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.full-button {
+    display: flex;
+    flex-direction: row;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid #e4e9ef;
+    align-items: center;
+    background-color: white;
+    color: black;
+    padding: 0.5rem;
+}
+
+.box-container-horizontal {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+    justify-content: center;
+    margin: 0 1.5rem;
+}
+
+.income-box {
+    display: flex;
+    flex-direction: row;
+    padding: 1rem;
+    width: 100%;
+    gap: 1rem;
+    border-radius: 0.5rem;
+    background-color: white;
+}
+
+.income-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    h3 {
+        margin: 0;
+    }
+}
+
+.income-trend {
+    display: flex;
+    flex-direction: row;
+    gap: 0.5rem;
+    justify-content: center;
+    font-size: 0.75rem;
+    i {
+        align-self: flex-end;
+    }
+}
+
+.transaction-box {
+    display: flex;
+    flex-direction: row;
+    padding: 1rem;
+    width: 100%;
+}
+
+.content-box.hidden {
+    display: none;
 }
