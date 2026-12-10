@@ -1,99 +1,114 @@
-//npm install bcrypt
-//bcrypt node mainMethods/authentication.js
+
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { store, createId } from "../data/memory.js"
-import { apiError } from "../utility/apiError.js"
-import { requireText, optionalDate, requireContext, requireEnum, requireAmount } from "../utility/validation.js";
-import { settings } from "../config/settings.js"
-const passwordTest = "password"
-const hashTest = await bcrypt.hash(passwordTest, 10);
+import { ObjectId } from "mongodb";
 
-console.log({
-    passwordTest,
-    hashTest
-})
+import { getDB } from "../config/database.js";
+import { apiError } from "../utility/apiError.js";
+import { requireText } from "../utility/validation.js";
+import { settings } from "../config/settings.js";
 
 function publicUser(user) {
     return {
-        id: user.id,
-        username: user.username,
+        id: user._id.toString(),
+        username: user.name,
         email: user.email,
         createdAt: user.createdAt
     };
 }
 
+function createToken(userId) {
+    return jwt.sign(
+        { userId },
+        settings.jwtSecret,
+        { expiresIn: settings.tokenExpiresIn }
+    );
+}
+
 export async function register(data) {
-    const username = data.username;
-    const email = data.email;
+    const db = getDB();
+
+    const username = requireText(data.username, "Username", 50);
+    const email = requireText(data.email, "Email", 120).toLowerCase();
     const password = data.password;
 
-    const usernameFix = requireText(username, "Username", 50);
-    const emailFix = requireText(email, "Email", 120).toLowerCase();
-
     if (typeof password !== "string" || password.length < 8) {
-        throw new apiError(400, "Must be 8 or more characters");
+        throw new apiError(400, "Password must be 8 or more characters");
     }
 
-    const users = store.getAll("users");
-    let existing = null;
+    const existing = await db.collection("accounts").findOne({
+        $or: [
+            { email },
+            { name: { $regex: `^${username}$`, $options: "i" } }
+        ]
+    });
 
-    for (const user of users) {
-        if (user.email === emailFix || user.username.toLowerCase() === usernameFix.toLowerCase()) {
-            existing = user;
-            break;
-        }
-    }
     if (existing) {
-        throw new apiError(409, "Already exists");
+        throw new apiError(409, "Account already exists");
     }
-    const user = store.insert("users", {
-        id: createId(),
-        username: usernameFix,
-        email: emailFix,
+
+    const account = {
+        name: username,
+        email,
         passwordHash: await bcrypt.hash(password, 10),
         createdAt: new Date().toISOString()
-    });
+    };
+
+    const result = await db.collection("accounts").insertOne(account);
+
+    const savedAccount = {
+        ...account,
+        _id: result.insertedId
+    };
+
+    const userId = savedAccount._id.toString();
+
     return {
-        user: publicUser(user),
-        token: createToken(user.id)
+        user: publicUser(savedAccount),
+        token: createToken(userId)
     };
 }
 
 export async function login(data) {
-    const email = data.email;
+    const db = getDB();
+
+    const email = requireText(data.email, "Email", 120).toLowerCase();
     const password = data.password;
 
-    const emailFix = requireText(email, "Email", 120).toLowerCase();
+    const currentUser = await db.collection("accounts").findOne({ email });
 
-    const users = store.getAll("users");
-    let currentUser = null;
-
-    for (const user of users) {
-        if (user.email === emailFix) {
-            currentUser = user
-            break;
-        }
+    if (
+        !currentUser ||
+        !(await bcrypt.compare(String(password || ""), currentUser.passwordHash))
+    ) {
+        throw new apiError(401, "Invalid email or password");
     }
 
-    if (!currentUser || !(await bcrypt.compare(String(password || ""), currentUser.passwordHash))) {
-        throw new apiError(401, "Invalid");
-    }
+    const userId = currentUser._id.toString();
 
     return {
         user: publicUser(currentUser),
-        token: createToken(currentUser.id)
+        token: createToken(userId)
     };
 }
 
-export function getCurrentUser(userId) {
-    const user = store.findById("users", userId);
-    if (!user) {
-        throw new apiError(401, "Missing");
-    }
-    return publicUser(user);
-}
+export async function getCurrentUser(userId) {
+    const db = getDB();
 
-function createToken(userId) {
-    return jwt.sign({ userId: userId }, settings.jwtSecret, { expiresIn: settings.tokenExpiresIn });
+    if (
+        typeof userId !== "string" ||
+        !/^[a-fA-F0-9]{24}$/.test(userId)
+    ) {
+        throw new apiError(401, "Invalid user ID");
+    }
+
+    const user = await db.collection("accounts").findOne({
+        _id: new ObjectId(userId)
+    });
+
+    if (!user) {
+        throw new apiError(401, "User not found");
+    }
+
+    return publicUser(user);
 }

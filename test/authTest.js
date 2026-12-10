@@ -1,40 +1,129 @@
-import assert from 'node:assert/strict';
-import jwt from 'jsonwebtoken';
-import { register, login, getCurrentUser } from '../mainMethods/authentication.js';
-import { settings } from "../config/settings.js"
-import { store } from "../data/memory.js"
-import test, { beforeEach } from "node:test";
 
-beforeEach(function () {
-    store.reset();
+import test, { before, after } from "node:test";
+import assert from "node:assert/strict";
+import jwt from "jsonwebtoken";
+import { ObjectId } from "mongodb";
+
+import { register, login, getCurrentUser } from "../mainMethods/authentication.js";
+import { settings } from "../config/settings.js";
+import { connectDB, getDB, closeDB } from "../config/database.js";
+
+let db;
+const emailPrefix = `auth-test-${Date.now()}-`;
+
+before(async () => {
+    await connectDB();
+    db = getDB();
 });
 
-test('register creates a user and returns a signed token without a password hash', async function () {
-    const result = await register({ username: 'Tester', email: 'TEST@example.com', password: 'password123' });
-    assert.equal(result.user.email, 'test@example.com');
-    assert.equal('passwordHash' in result.user, false);
-    assert.equal(jwt.verify(result.token, settings.jwtSecret).userId, result.user.id);
+after(async () => {
+    if (db) {
+        await db.collection("accounts").deleteMany({
+            email: { $regex: `^${emailPrefix}` }
+        });
+    }
+
+    await closeDB();
 });
-test('register rejects a duplicate email or username', async function () {
-    await register({ username: 'Tester', email: 'test@example.com', password: 'password123' });
-    await assert.rejects(register({ username: 'Another', email: 'TEST@example.com', password: 'password123' }), /Already exists/);
+
+test("register creates a user and returns a signed token without a password hash", async () => {
+    const email = `${emailPrefix}register@example.com`;
+
+    const result = await register({
+        username: "AuthTester",
+        email,
+        password: "password123"
+    });
+
+    assert.equal(result.user.email, email);
+    assert.equal("passwordHash" in result.user, false);
+    assert.equal(
+        jwt.verify(result.token, settings.jwtSecret).userId,
+        result.user.id
+    );
 });
-test('register rejects a password shorter than eight characters', async function () {
-    await assert.rejects(register({ username: 'Tester', email: 'test@example.com', password: 'short' }), /Must be 8 or more characters/);
+
+test("register rejects a duplicate email", async () => {
+    const email = `${emailPrefix}duplicate@example.com`;
+
+    await register({
+        username: "DuplicateTester",
+        email,
+        password: "password123"
+    });
+
+    await assert.rejects(
+        register({
+            username: "AnotherTester",
+            email: email.toUpperCase(),
+            password: "password123"
+        }),
+        { statusCode: 409 }
+    );
 });
-test('login accepts valid credentials and returns a token', async function () {
-    await register({ username: 'Tester', email: 'test@example.com', password: 'password123' });
-    const result = await login({ email: 'TEST@example.com', password: 'password123' });
-    assert.ok(result.token); assert.equal(result.user.email, 'test@example.com');
+
+test("register rejects a password shorter than eight characters", async () => {
+    await assert.rejects(
+        register({
+            username: "ShortPasswordTester",
+            email: `${emailPrefix}short@example.com`,
+            password: "short"
+        }),
+        { statusCode: 400 }
+    );
 });
-test('login rejects an incorrect password', async function () {
-    await register({ username: 'Tester', email: 'test@example.com', password: 'password123' });
-    await assert.rejects(login({ email: 'test@example.com', password: 'wrongpass' }), /Invalid/);
+
+test("login accepts valid credentials and returns a token", async () => {
+    const email = `${emailPrefix}login@example.com`;
+
+    await register({
+        username: "LoginTester",
+        email,
+        password: "password123"
+    });
+
+    const result = await login({
+        email: email.toUpperCase(),
+        password: "password123"
+    });
+
+    assert.ok(result.token);
+    assert.equal(result.user.email, email);
 });
-test('getCurrentUser returns the public user record', async function () {
-    const result = await register({ username: 'Tester', email: 'test@example.com', password: 'password123' });
-    assert.equal(getCurrentUser(result.user.id).username, 'Tester');
+
+test("login rejects an incorrect password", async () => {
+    const email = `${emailPrefix}wrongpass@example.com`;
+
+    await register({
+        username: "WrongPasswordTester",
+        email,
+        password: "password123"
+    });
+
+    await assert.rejects(
+        login({ email, password: "wrongpass" }),
+        { statusCode: 401 }
+    );
 });
-test('getCurrentUser rejects a missing user', function () {
-    assert.throws(function () { return getCurrentUser('missing-user'); }, /Missing/);
+
+test("getCurrentUser returns the public user record", async () => {
+    const result = await register({
+        username: "CurrentUserTester",
+        email: `${emailPrefix}current@example.com`,
+        password: "password123"
+    });
+
+    const user = await getCurrentUser(result.user.id);
+
+    assert.equal(user.username, "CurrentUserTester");
+    assert.equal("passwordHash" in user, false);
+});
+
+test("getCurrentUser rejects a missing user", async () => {
+    const missingUserId = new ObjectId().toString();
+
+    await assert.rejects(
+        getCurrentUser(missingUserId),
+        { statusCode: 401 }
+    );
 });
