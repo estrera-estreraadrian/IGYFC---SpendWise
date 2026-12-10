@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <title>SpendWise</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap" rel="stylesheet">
@@ -15,15 +15,15 @@
             <h1>SpendWise</h1>
             <span class="subheading">WORKSPACE</span>
             <div class="buttons">
-                <div class="sidebar-button">
+                <div class="sidebar-button" onclick="switcheroo('overview')">
                     <i class="fa-solid fa-magnifying-glass-chart"></i>
                     <p>Overview</p>
                 </div>
-                <div class="sidebar-button">
+                <div class="sidebar-button" onclick="switcheroo('transactions')">
                     <i class="fa-solid fa-receipt"></i>
                     <p>Transactions</p>
                 </div>
-                <div class="sidebar-button">
+                <div class="sidebar-button" onclick="switcheroo('analytics')">
                     <i class="fa-solid fa-chart-column"></i>
                     <p>Analytics</p>
                 </div>
@@ -69,7 +69,7 @@
                     <i class="boxed-in fa-regular fa-user"></i>
                 </div>
             </div>
-            <div class="content-box hidden" id="overview">
+            <div class="content-box" id="overview">
                 <div class="transaction-headings">
                     <h1>Good Morning, User!</h1>
                     <div class="button-container-horizontal">
@@ -436,7 +436,7 @@
                     </div>
                 </div>
             </div>
-            <div class="content-box" id="analytics">
+            <div class="content-box hidden" id="analytics">
                 <div class="transaction-headings">
                     <h1>Analytics</h1>
                     <div class="button-container-horizontal">
@@ -599,4 +599,5 @@
     </div>
     </div>
 </body>
+<script src="index.js"></script>
 </html>

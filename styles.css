@@ -66,6 +66,7 @@ body {
 .sidebar-button:hover {
     background-color: #183b38;
     color: #55dda8;
+    cursor: pointer;
 }
 
 .nav {
