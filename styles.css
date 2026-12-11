@@ -63,6 +63,10 @@ body {
     color: #aeb9c7;
 }
 
+.sidebar-button.hidden {
+    display: none;
+}
+
 .sidebar-button:hover {
     background-color: #183b38;
     color: #55dda8;
