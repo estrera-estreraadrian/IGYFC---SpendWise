@@ -17,3 +17,5 @@ git clone https://github.com/estrera-estreraadrian/IGYFC---SpendWise
 npm install bcrypt
 npm install jsonwebtoken
 npm install dotenv
+npm install mongodb
+2. Create .env (Base off .env.example)
