@@ -46,7 +46,6 @@ export function updateCategory(userId, categoryId, input) {
     }
     return store.update("categories", categoryId, changes);
 }
-
 export function deleteCategory(userId, categoryId) {
     const category = findOwnedCategory(userId, categoryId);
     if (!category) {

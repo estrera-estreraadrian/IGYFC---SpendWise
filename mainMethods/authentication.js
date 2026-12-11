@@ -13,7 +13,6 @@ console.log({
     passwordTest,
     hashTest
 })
-
 function publicUser(user) {
     return {
         id: user.id,
@@ -22,7 +21,6 @@ function publicUser(user) {
         createdAt: user.createdAt
     };
 }
-
 export async function register(data) {
     const username = data.username;
     const email = data.email;
@@ -59,7 +57,6 @@ export async function register(data) {
         token: createToken(user.id)
     };
 }
-
 export async function login(data) {
     const email = data.email;
     const password = data.password;
@@ -85,7 +82,6 @@ export async function login(data) {
         token: createToken(currentUser.id)
     };
 }
-
 export function getCurrentUser(userId) {
     const user = store.findById("users", userId);
     if (!user) {
@@ -93,7 +89,6 @@ export function getCurrentUser(userId) {
     }
     return publicUser(user);
 }
-
 function createToken(userId) {
     return jwt.sign({ userId: userId }, settings.jwtSecret, { expiresIn: settings.tokenExpiresIn });
 }
