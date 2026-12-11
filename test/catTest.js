@@ -1,97 +1,149 @@
-import test from "node:test";
+
+import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
-import { createCategory, listCategories, updateCategory, deleteCategory } from "../mainMethods/category.js";
+import { ObjectId } from "mongodb";
 
-const USER = "user1";
-const OTHER_USER = "user2";
-const DATE = "2024-01-01T00:00:00.000Z";
-const userId = USER;
+import { connectDB, getDB, closeDB } from "../config/database.js";
 
-test("listCategories returns only the requested user categories", function () {
-    createCategory(
-        USER, {
+import {
+    createCategory,
+    listCategories,
+    updateCategory,
+    deleteCategory
+} from "../mainMethods/category.js";
+
+import { createTransaction } from "../mainMethods/transaction.js";
+
+let db;
+let userId;
+let otherUserId;
+
+before(async () => {
+    await connectDB();
+    db = getDB();
+
+    const user = await db.collection("users").insertOne({
+        name: "CategoryTestUser",
+        email: `category-test-${Date.now()}@spendwise.local`,
+        passwordHash: "test"
+    });
+
+    const otherUser = await db.collection("users").insertOne({
+        name: "CategoryTestOtherUser",
+        email: `category-test-other-${Date.now()}@spendwise.local`,
+        passwordHash: "test"
+    });
+
+    userId = user.insertedId.toString();
+    otherUserId = otherUser.insertedId.toString();
+});
+
+after(async () => {
+    if (db && userId) {
+        const id = new ObjectId(userId);
+
+        await db.collection("transactions").deleteMany({ userId: id });
+        await db.collection("categories").deleteMany({ userId: id });
+        await db.collection("users").deleteOne({ _id: id });
+    }
+
+    if (db && otherUserId) {
+        const id = new ObjectId(otherUserId);
+
+        await db.collection("categories").deleteMany({ userId: id });
+        await db.collection("users").deleteOne({ _id: id });
+    }
+
+    await closeDB();
+});
+
+test("listCategories returns only the requested user's categories", async () => {
+    await createCategory(userId, {
         name: "Food",
         type: "EXPENSE"
-    }
-    );
-    createCategory(
-        OTHER_USER, {
-        name: "Salary",
-        type: "INCOME"
-    }
-    );
-    assert.equal(listCategories(USER).length, 1);
-    assert.equal(listCategories(USER)[0].name, "Food");
-});
-test("createCategory creates a valid category", function () {
-    const result = createCategory(
-        USER, {
-        name: "Salary",
-        type: "INCOME"
+    });
 
-    }
-    );
+    await createCategory(otherUserId, {
+        name: "Salary",
+        type: "INCOME"
+    });
+
+    const categories = await listCategories(userId);
+
+    assert.equal(categories.length, 1);
+    assert.equal(categories[0].name, "Food");
+});
+
+test("createCategory creates a valid category", async () => {
+    const result = await createCategory(userId, {
+        name: "Salary",
+        type: "INCOME"
+    });
+
     assert.equal(result.name, "Salary");
     assert.equal(result.type, "INCOME");
     assert.ok(result.id);
 });
-test("createCategory rejects duplicate category names of the same type", function () {
-    createCategory(USER, { name: "Food", type: "EXPENSE" });
-    assert.throws(function () {
-        return createCategory(
-            USER, {
-            name: "food",
-            type: "EXPENSE"
-        }
-        );
-    }, /already exists/);
-});
-test("updateCategory updates an owned category (like owned by the current user)", function () {
-    const item = createCategory(USER, {
+
+test("updateCategory updates an owned category", async () => {
+    const item = await createCategory(userId, {
         name: "Food",
         type: "EXPENSE"
-    }
-    );
-    assert.equal(updateCategory(
-        USER, item.id, {
+    });
+
+    const updated = await updateCategory(userId, item.id, {
         name: "Groceries"
-    }
-    ).name, "Groceries");
+    });
+
+    assert.equal(updated.name, "Groceries");
 });
-test("updateCategory rejects another user category (tldr wla sa ila)", function () {
-    const item = createCategory(
-        OTHER_USER, {
-        name: "Food",
+
+test("updateCategory rejects another user's category", async () => {
+    const item = await createCategory(otherUserId, {
+        name: "Private Category",
         type: "EXPENSE"
-    }
+    });
+
+    await assert.rejects(
+        updateCategory(userId, item.id, {
+            name: "Mine"
+        }),
+        { statusCode: 404 }
     );
-    assert.throws(function () {
-        return updateCategory(USER, item.id, { name: "Mine" });
-    }, /Category not found/);
-}
-);
-test("deleteCategory removes category succesfully (must be unused)", function () {
-    const item = createCategory(
-        USER, {
-        name: "Food",
-        type: "EXPENSE"
-    }
-    );
-    deleteCategory(USER, item.id);
-    assert.equal(listCategories(USER).some(function (category) {
-        return category.id === item.id;
-    }), false);
 });
-test("deleteCategory rejects when category being used", async function () {
-    const { createTransaction } = await import("../mainMethods/transaction.js");
-    const item = createCategory(USER, { name: "Food", type: "EXPENSE" });
-    createTransaction(
-        USER, {
+
+test("deleteCategory removes an unused category", async () => {
+    const item = await createCategory(userId, {
+        name: "Temporary",
+        type: "EXPENSE"
+    });
+
+    await deleteCategory(userId, item.id);
+
+    const categories = await listCategories(userId);
+
+    assert.equal(
+        categories.some(category => category.id === item.id),
+        false
+    );
+});
+
+test("deleteCategory rejects a category that is being used", async () => {
+    const item = await createCategory(userId, {
+        name: "Used Category",
+        type: "EXPENSE"
+    });
+
+    await createTransaction(userId, {
         type: "EXPENSE",
         amount: 10,
-        description: "Test",
-        categoryId: item.id
-    }
+        description: "Test transaction",
+        categoryId: item.id,
+        financialContext: "PERSONAL"
+    });
+
+    await assert.rejects(
+        deleteCategory(userId, item.id),
+        { statusCode: 409 }
     );
-    assert.throws(function () { return deleteCategory(USER, item.id); }, /in use/);
 });

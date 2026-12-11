@@ -7,6 +7,9 @@
     "vite": "^8.4.2"
   },
   "scripts": {
-    "dev": "vite"
+    "dev": "vite",
+    "dotenv": "^18.0.10",
+    "jsonwebtoken": "^9.0.3",
+    "mongodb": "^7.10.0"
   }
 }

@@ -15,7 +15,7 @@ export function requireText(value, fieldName, maxLength = 100) {
 export function requireAmount(value, fieldName = "Amount") {
     const amount = Number(value);
     if (!Number.isFinite(amount) || amount <= 0) {
-        throw new apiError(400, `${fieldName} must be < 0`);
+       throw new apiError(400, `${fieldName} must be greater than 0`);
     }
     return Math.round((amount + Number.EPSILON) * 100) / 100;
 }
