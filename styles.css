@@ -210,7 +210,7 @@ body {
 
 .transaction-box {
     display: grid;
-    grid-template-columns: 3fr 1.5fr;
+    grid-template-columns: 3fr 2fr;
     padding: 1rem;
     background-color: white;
     border-radius: 0.5rem;
@@ -503,4 +503,29 @@ body {
     flex-direction: column;
 
     font-size: 10px;
+}
+
+.financial-performance {
+    width: 100%;
+}
+
+.financial-performance.mini {
+    width: 80%;
+}
+
+.chart-box {
+    position: relative;
+    height: 300px;
+    width: 100%;
+    flex: 1;
+}
+
+.circle-total-spent {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    align-self: center;
+    padding: 1rem;
+    border-radius: 50px;
+    background-color: lightgreen;
 }

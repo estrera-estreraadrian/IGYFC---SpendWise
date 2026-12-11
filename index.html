@@ -15,15 +15,15 @@
             <h1>SpendWise</h1>
             <span class="subheading">WORKSPACE</span>
             <div class="buttons">
-                <div class="sidebar-button" onclick="switcheroo('overview')">
+                <div class="sidebar-button" id="overview-button">
                     <i class="fa-solid fa-magnifying-glass-chart"></i>
                     <p>Overview</p>
                 </div>
-                <div class="sidebar-button" onclick="switcheroo('transactions')">
+                <div class="sidebar-button" id="transactions-button">
                     <i class="fa-solid fa-receipt"></i>
                     <p>Transactions</p>
                 </div>
-                <div class="sidebar-button" onclick="switcheroo('analytics')">
+                <div class="sidebar-button" id="analytics-button">
                     <i class="fa-solid fa-chart-column"></i>
                     <p>Analytics</p>
                 </div>
@@ -89,7 +89,10 @@
                         <div class="transaction-box-flex">
                             <div class="financial-performance">
                                 <p>Financial performance</p>
-                                <span style="color: gray;">Supposedly, there is where the chart would go. IF I HAD ONE</span>
+                                <span style="color: gray">Finally, a chart.</span>
+                                <div class="chart-box">
+                                    <canvas id="finance"></canvas>
+                                </div>
                             </div>
                         </div>
                         <div class="transaction-box-flex">
@@ -323,9 +326,11 @@
                     </div>
                 </div>
                 <div class="transaction-box">
-                    <div class="financial-performance">
+                    <div class="financial-performance mini">
                         <p>Financial performance</p>
-                        <span style="color: gray;">Supposedly, there is where the chart would go. IF I HAD ONE</span>
+                        <div class="chart-box">
+                            <canvas id="finance-transaction"></canvas>
+                        </div>
                     </div>
                     <div class="sub-box">
                         <div class="sub-box-heading">
@@ -336,7 +341,10 @@
                             <i class="bg-icon fa-solid fa-gear"></i>
                         </div>
                         <div class="breakdown">
-                            <p>Pie Chart</p>
+                            <div class="circle-total-spent">
+                                <span>P30K</span>
+                                <span class="minigrey">TOTAL SPENT</span>
+                            </div>
                             <div class="breakdown-list">
                                 <div class="breakdown-item">
                                     <div class="nubbin"></div>
@@ -599,5 +607,5 @@
     </div>
     </div>
 </body>
-<script src="index.js"></script>
+<script type="module" src="index.js"></script>
 </html>
