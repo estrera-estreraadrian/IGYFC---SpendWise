@@ -34,13 +34,13 @@ before(async () => {
     await connectDB();
     db = getDB();
 
-    const user = await db.collection("accounts").insertOne({
+    const user = await db.collection("users").insertOne({
         name: "TransactionTestUser",
         email: `transaction-test-${Date.now()}@spendwise.local`,
         passwordHash: "test"
     });
 
-    const otherUser = await db.collection("accounts").insertOne({
+    const otherUser = await db.collection("users").insertOne({
         name: "TransactionTestOtherUser",
         email: `transaction-test-other-${Date.now()}@spendwise.local`,
         passwordHash: "test"
@@ -88,7 +88,7 @@ after(async () => {
             userId: userObjectId
         });
 
-        await db.collection("accounts").deleteOne({
+        await db.collection("users").deleteOne({
             _id: userObjectId
         });
     }
@@ -104,7 +104,7 @@ after(async () => {
             userId: otherObjectId
         });
 
-        await db.collection("accounts").deleteOne({
+        await db.collection("users").deleteOne({
             _id: otherObjectId
         });
     }

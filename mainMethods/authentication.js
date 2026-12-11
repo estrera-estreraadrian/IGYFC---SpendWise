@@ -36,7 +36,7 @@ export async function register(data) {
         throw new apiError(400, "Password must be 8 or more characters");
     }
 
-    const existing = await db.collection("accounts").findOne({
+    const existing = await db.collection("users").findOne({
         $or: [
             { email },
             { name: { $regex: `^${username}$`, $options: "i" } }
@@ -54,7 +54,7 @@ export async function register(data) {
         createdAt: new Date().toISOString()
     };
 
-    const result = await db.collection("accounts").insertOne(account);
+    const result = await db.collection("users").insertOne(account);
 
     const savedAccount = {
         ...account,
@@ -75,7 +75,7 @@ export async function login(data) {
     const email = requireText(data.email, "Email", 120).toLowerCase();
     const password = data.password;
 
-    const currentUser = await db.collection("accounts").findOne({ email });
+    const currentUser = await db.collection("users").findOne({ email });
 
     if (
         !currentUser ||
@@ -102,7 +102,7 @@ export async function getCurrentUser(userId) {
         throw new apiError(401, "Invalid user ID");
     }
 
-    const user = await db.collection("accounts").findOne({
+    const user = await db.collection("users").findOne({
         _id: new ObjectId(userId)
     });
 

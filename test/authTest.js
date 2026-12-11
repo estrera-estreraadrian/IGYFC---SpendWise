@@ -18,7 +18,7 @@ before(async () => {
 
 after(async () => {
     if (db) {
-        await db.collection("accounts").deleteMany({
+        await db.collection("users").deleteMany({
             email: { $regex: `^${emailPrefix}` }
         });
     }
