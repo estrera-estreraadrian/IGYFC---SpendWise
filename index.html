@@ -233,6 +233,57 @@
             </div>
         </div>
     </div>
+    <div class="overlay hidden" id="settings-overlay">
+        <div class="set-wrap" role="dialog" aria-labelledby="settings-title">
+            <h2 id="settings-title">Settings</h2>
+            <div class="set-box">
+                <aside class="set-side">
+                    <div class="set-user">
+                        <div class="set-avatar"><i class="fa-solid fa-user"></i></div>
+                        <div><strong>Adrian Chesa</strong><small>99604-0495</small></div>
+                    </div>
+                    <div class="set-divider"></div>
+                    <label class="set-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="search" placeholder="Search" aria-label="Search settings">
+                    </label>
+                    <strong>Account</strong>
+                    <div class="set-links">
+                        <button type="button" class="active">Account Info</button>
+                        <button type="button">Password &amp; Security</button>
+                        <button type="button">Account Status</button>
+                    </div>
+                    <strong>Data &amp; Privacy</strong>
+                    <strong>Notifications</strong>
+                </aside>
+                <section class="set-main">
+                    <div class="set-header">
+                        <strong>Account</strong>
+                        <button type="button" class="modal-close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="set-body">
+                        <h3>Account Info</h3>
+                        <div class="set-field">
+                            <span>Account Name <button type="button" class="set-icon" aria-label="Edit account name"><i class="fa-regular fa-pen-to-square"></i></button></span>
+                            <strong>Adrian Chesa</strong>
+                        </div>
+                        <div class="set-field">
+                            <span>Account Email <button type="button" class="set-icon" aria-label="Edit account email"><i class="fa-regular fa-pen-to-square"></i></button></span>
+                            <strong>########@######### <button type="button" class="set-icon" aria-label="Show account email"><i class="fa-regular fa-eye"></i></button></strong>
+                        </div>
+                        <div class="set-field">
+                            <span>Phone Number <button type="button" class="set-icon" aria-label="Edit phone number"><i class="fa-regular fa-pen-to-square"></i></button></span>
+                            <strong>###########067 <button type="button" class="set-icon" aria-label="Show phone number"><i class="fa-regular fa-eye"></i></button></strong>
+                        </div>
+                        <div class="set-meta">
+                            <div><small>Workspace</small><span>Personal finances</span></div>
+                            <div><small>Currency</small><span>Philippine Peso (₱)</span></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
     <div class="sidebar">
         <h1>SpendWise</h1>
         <span class="subheading">WORKSPACE</span>
@@ -270,7 +321,7 @@
                 <p>Business Finances</p>
             </div>
             <span class="subheading">ACCOUNT</span>
-            <div class="sidebar-button">
+            <div class="sidebar-button" data-open="settings-overlay">
                 <i class="fa-solid fa-gear"></i>
                 <p>Settings</p>
             </div>
