@@ -64,3 +64,29 @@ document.getElementById('transactions-button').addEventListener('click',()=>{
 document.getElementById('analytics-button').addEventListener('click',()=>{
     switcheroo('analytics');
 })
+document.getElementById('budgets-button').addEventListener('click',()=>{
+    switcheroo('budgets');
+})
+document.getElementById('plan-button').addEventListener('click',()=>{
+    switcheroo('plan');
+})
+
+function closeOverlays(){
+    document.querySelectorAll('.overlay').forEach(el => el.classList.add('hidden'));
+}
+
+document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-open]');
+    if (opener) {
+        closeOverlays();
+        document.getElementById(opener.dataset.open).classList.remove('hidden');
+        return;
+    }
+    if (event.target.closest('.modal-close, .btn-cancel') || event.target.classList.contains('overlay')) {
+        closeOverlays();
+    }
+});
+
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeOverlays();
+});

@@ -5,285 +5,409 @@
     <title>SpendWise</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Manrope:wght@400..800&family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 <body>
-    <div class="app">
-        <div class="sidebar">
-            <h1>SpendWise</h1>
-            <span class="subheading">WORKSPACE</span>
-            <div class="buttons">
-                <div class="sidebar-button" id="overview-button">
-                    <i class="fa-solid fa-magnifying-glass-chart"></i>
-                    <p>Overview</p>
+<div class="app">
+    <div class="overlay hidden" id="transaction-overlay">
+        <div id="add-transaction" class="popup" role="dialog" aria-labelledby="add-title">
+            <div class="modal-header">
+                <div>
+                    <h2 id="add-title">Add transaction</h2>
+                    <p>Record an expense, income or transfer.</p>
                 </div>
-                <div class="sidebar-button" id="transactions-button">
-                    <i class="fa-solid fa-receipt"></i>
-                    <p>Transactions</p>
+                <button type="button" class="modal-close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="type-tabs">
+                    <label><input type="radio" name="type" value="expense" checked><span>Expense</span></label>
+                    <label><input type="radio" name="type" value="income"><span>Income</span></label>
+                    <label><input type="radio" name="type" value="transfer"><span>Transfer</span></label>
                 </div>
-                <div class="sidebar-button" id="analytics-button">
-                    <i class="fa-solid fa-chart-column"></i>
-                    <p>Analytics</p>
+
+                <div class="field">
+                    <label for="amount">Amount</label>
+                    <div class="amount-box">
+                        <span>₱</span>
+                        <input type="number" id="amount" min="0" step="0.01" placeholder="0.00">
+                    </div>
                 </div>
-                <div class="sidebar-button hidden">
-                    <i class="fa-solid fa-gauge-simple-high"></i>
-                    <p>Budgets</p>
+
+                <div class="field">
+                    <label for="description">Description</label>
+                    <input type="text" id="description" placeholder="e.g. Weekly groceries">
                 </div>
-                <div class="sidebar-button hidden">
-                    <i class="fa-solid fa-bullseye"></i>
-                    <p>Savings Goals</p>
+
+                <div class="field">
+                    <span>Category</span>
+                    <div class="category-grid">
+                        <label><input type="radio" name="category" value="food" checked><span>Food</span></label>
+                        <label><input type="radio" name="category" value="dining"><span>Dining</span></label>
+                        <label><input type="radio" name="category" value="transport"><span>Transport</span></label>
+                        <label><input type="radio" name="category" value="fun"><span>Fun</span></label>
+                        <label><input type="radio" name="category" value="housing"><span>Housing</span></label>
+                        <label><input type="radio" name="category" value="health"><span>Health</span></label>
+                        <label><input type="radio" name="category" value="shopping"><span>Shopping</span></label>
+                        <label><input type="radio" name="category" value="other"><span>Other</span></label>
+                    </div>
                 </div>
-                <div class="sidebar-button hidden">
-                    <i class="fa-solid fa-wallet"></i>
-                    <p>Plan Before Spending</p>
+
+                <div class="field-row">
+                    <div class="field">
+                        <label for="date">Date</label>
+                        <input type="date" id="date" value="2026-12-15">
+                    </div>
+                    <div class="field">
+                        <label for="payment">Payment method</label>
+                        <select id="payment">
+                            <option>Credit Card</option>
+                            <option>Debit Card</option>
+                            <option>Cash</option>
+                            <option>E-Wallet</option>
+                            <option>Bank Transfer</option>
+                        </select>
+                    </div>
                 </div>
-                <div class="sidebar-button hidden">
-                    <i class="fa-regular fa-lightbulb"></i>
-                    <p>Insights and Alerts</p>
-                </div>
-                <div class="sidebar-button hidden">
-                    <i class="fa-solid fa-briefcase"></i>
-                    <p>Business Finances</p>
-                </div>
-                <span class="subheading">ACCOUNT</span>
-                <div class="sidebar-button">
-                    <i class="fa-solid fa-gear"></i>
-                    <p>Settings</p>
+
+                <label class="repeat">
+                        <span>
+                            <strong>Repeat every month</strong>
+                            <small>Shows up under upcoming activity.</small>
+                        </span>
+                    <input type="checkbox" role="switch" id="repeat">
+                </label>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel">Cancel</button>
+                    <button type="button" class="btn-add">Add transaction</button>
                 </div>
             </div>
         </div>
-        <div class="content">
-            <div class="nav">
-                <div class="workspace">
-                    <i class="bg-icon fa-regular fa-user"></i>
-                    <div class="workspace-details">
-                        <p>Current workspace</p>
-                        <h5>Personal Finances</h5>
-                    </div>
-                    <i class="fa-solid fa-chevron-down"></i>
+    </div>
+    <div class="overlay hidden" id="budgets-overlay">
+        <div id="budgets-modal" class="popup" role="dialog" aria-labelledby="budgets-title">
+            <div class="modal-header">
+                <div>
+                    <h2 id="budgets-title">Budgets</h2>
+                    <p>Monthly limits for November 2026.</p>
                 </div>
-                <div class="notif-profile">
-                    <i class="boxed-in fa-regular fa-bell"></i>
-                    <i class="boxed-in fa-regular fa-user"></i>
+                <button type="button" class="modal-close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="overall-budget">
+                    <div>
+                        <strong>Overall monthly budget</strong>
+                        <span>Allocated ₱17,500 of ₱17,500</span>
+                    </div>
+                    <div class="amount-box compact">
+                        <span>₱</span>
+                        <input type="text" inputmode="decimal" aria-label="Overall monthly budget" value="17,500">
+                    </div>
+                </div>
+
+                <div class="limit-list">
+                    <div class="limit-row">
+                        <div class="limit-letter">F</div>
+                        <div class="limit-info">
+                            <div class="limit-labels"><strong>Food</strong><span>₱4,960 spent · 62%</span></div>
+                            <div class="percentage-bar"><div class="fill" style="width: 62%;"></div></div>
+                        </div>
+                        <div class="amount-box compact">
+                            <span>₱</span>
+                            <input type="text" inputmode="decimal" aria-label="Food limit" value="8,000">
+                        </div>
+                    </div>
+                    <div class="limit-row">
+                        <div class="limit-letter">D</div>
+                        <div class="limit-info">
+                            <div class="limit-labels"><strong>Dining</strong><span>₱1,000 spent · 25%</span></div>
+                            <div class="percentage-bar"><div class="fill" style="width: 25%;"></div></div>
+                        </div>
+                        <div class="amount-box compact">
+                            <span>₱</span>
+                            <input type="text" inputmode="decimal" aria-label="Dining limit" value="4,000">
+                        </div>
+                    </div>
+                    <div class="limit-row">
+                        <div class="limit-letter">T</div>
+                        <div class="limit-info">
+                            <div class="limit-labels"><strong>Transportation</strong><span>₱1,290 spent · 43%</span></div>
+                            <div class="percentage-bar"><div class="fill" style="width: 43%;"></div></div>
+                        </div>
+                        <div class="amount-box compact">
+                            <span>₱</span>
+                            <input type="text" inputmode="decimal" aria-label="Transportation limit" value="3,000">
+                        </div>
+                    </div>
+                    <div class="limit-row">
+                        <div class="limit-letter">E</div>
+                        <div class="limit-info">
+                            <div class="limit-labels"><strong>Entertainment</strong><span>₱1,100 spent · 44%</span></div>
+                            <div class="percentage-bar"><div class="fill" style="width: 44%;"></div></div>
+                        </div>
+                        <div class="amount-box compact">
+                            <span>₱</span>
+                            <input type="text" inputmode="decimal" aria-label="Entertainment limit" value="2,500">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="add-category"><i class="fa-solid fa-plus"></i> Add category</button>
+
+                <label class="repeat">
+                        <span>
+                            <strong>Alert me at 80% of a limit</strong>
+                            <small>You can change this in Notifications.</small>
+                        </span>
+                    <input type="checkbox" role="switch" id="budget-alert" checked>
+                </label>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel">Cancel</button>
+                    <button type="button" class="btn-add">Save budgets</button>
                 </div>
             </div>
-            <div class="content-box" id="overview">
-                <div class="transaction-headings">
-                    <h1>Good Morning, User!</h1>
-                    <div class="button-container-horizontal">
-                        <div class="full-button">
-                            <i class="fa-regular fa-calendar"></i>
-                            <span>November 2026</span>
-                            <i class="fa-solid fa-chevron-down"></i>
-                        </div>
-                        <div class="full-button">
-                            <span>+</span>
-                            <span>Add Transaction</span>
-                        </div>
-                    </div>
+        </div>
+    </div>
+    <div class="overlay hidden" id="goal-overlay">
+        <div id="goal-modal" class="popup" role="dialog" aria-labelledby="goal-title">
+            <div class="modal-header">
+                <div>
+                    <h2 id="goal-title">New savings goal</h2>
+                    <p>Set a target and see what it takes to reach it.</p>
                 </div>
-                <div class="content-aside">
-                    <div class="side-container">
-                        <div class="transaction-box-flex">
-                            <div class="financial-performance">
-                                <p>Financial performance</p>
-                                <span style="color: gray">Finally, a chart.</span>
-                                <div class="chart-box">
-                                    <canvas id="finance"></canvas>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="transaction-box-flex">
-                            <div class="budget">
-                                <p>Budget Status</p>
-                                <div class="budget-collection">
-                                    <div class="budget-bundle">
-                                        <div class="budget-item">
-                                            <div class="date-box">
-                                                <strong>F</strong>
-                                            </div>
-                                            <div class="budget-item-details">
-                                                <strong>Food</strong>
-                                                <span>PHP 4,900 of 8,000</span>
-                                            </div>
-                                            <strong class="price">50%</strong>
-                                        </div>
-                                        <div class="percentage-bar">
-                                            <div class="fill" style="width: 50%;"></div>
-                                        </div>
-                                    </div>
-                                    <div class="budget-bundle">
-                                        <div class="budget-item">
-                                            <div class="date-box">
-                                                <strong>F</strong>
-                                            </div>
-                                            <div class="budget-item-details">
-                                                <strong>Food</strong>
-                                                <span>PHP 4,900 of 8,000</span>
-                                            </div>
-                                            <strong class="price">50%</strong>
-                                        </div>
-                                        <div class="percentage-bar">
-                                            <div class="fill" style="width: 50%;"></div>
-                                        </div>
-                                    </div>
-                                    <div class="budget-bundle">
-                                        <div class="budget-item">
-                                            <div class="date-box">
-                                                <strong>F</strong>
-                                            </div>
-                                            <div class="budget-item-details">
-                                                <strong>Food</strong>
-                                                <span>PHP 4,900 of 8,000</span>
-                                            </div>
-                                            <strong class="price">50%</strong>
-                                        </div>
-                                        <div class="percentage-bar">
-                                            <div class="fill" style="width: 50%;"></div>
-                                        </div>
-                                    </div>
-                                    <div class="budget-bundle">
-                                        <div class="budget-item">
-                                            <div class="date-box">
-                                                <strong>F</strong>
-                                            </div>
-                                            <div class="budget-item-details">
-                                                <strong>Food</strong>
-                                                <span>PHP 4,900 of 8,000</span>
-                                            </div>
-                                            <strong class="price">50%</strong>
-                                        </div>
-                                        <div class="percentage-bar">
-                                            <div class="fill" style="width: 50%;"></div>
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </div>
-                        </div>
-                        <div class="transaction-box-flex">
-                            <div class="recent-transactions">
-                                <p>Recent transactions</p>
-                                <span>November 2026</span>
-                                <div class="grid-table">
-                                    <div class="grid-table-item threefr">
-                                        <div class="grid-table-stat">
-                                            <i class="bg-icon nofit fa-solid fa-arrow-trend-up"></i>
-                                            <div class="stat-details">
-                                                <strong>Water Bill</strong>
-                                                <span class="minigrey">Manila Water - Utilities</span>
-                                            </div>
-                                        </div>
-                                        <p>June 24</p>
-                                        <p>-PHP 480</p>
-                                    </div>
-
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-                    <aside class="box-container-vertical">
-                        <div class="income-box">
-                            <i class="bg-icon fa-solid fa-arrow-trend-up"></i>
-                            <div class="income-details">
-                                <span>Total income</span>
-                                <h3>PHP 20,000</h3>
-                                <div class="income-trend">
-                                    <i class="fa-solid fa-arrow-trend-up"></i>
-                                    <span>+100% vs. prior period</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="income-box">
-                            <i class="bg-icon fa-solid fa-piggy-bank"></i>
-                            <div class="income-details">
-                                <span>Savings rate</span>
-                                <h3>7.8%</h3>
-                            </div>
-                        </div>
-                        <div class="income-box">
-                            <i class="bg-icon fa-solid fa-building-columns"></i>
-                            <div class="income-details">
-                                <span>Recorded balance</span>
-                                <h3>PHP 138,451</h3>
-                                <div class="income-trend">
-                                    <i class="fa-solid fa-arrow-trend-up"></i>
-                                    <span>+PHP30,901 net cash change</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="income-box">
-                            <i class="bg-icon fa-solid fa-arrow-trend-down"></i>
-                            <div class="income-details">
-                                <span>Total expenses</span>
-                                <h3>PHP 33,599</h3>
-                                <div class="income-trend">
-                                    <i class="fa-solid fa-arrow-trend-up"></i>
-                                    <span>+237.0% vs. prior period</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="income-box column">
-                            <strong>Upcoming Activity</strong>
-                            <span>Expected in the next 14 days</span>
-                            <div class="mini-stat">
-                                <div class="date-box">
-                                    <strong>28</strong>
-                                    <span>JUN</span>
-                                </div>
-                                <div class="stat-details">
-                                    <strong>Annual Insurance</strong>
-                                    <span class="minigrey">Bills</span>
-                                </div>
-                                <span>-PHP4,800</span>
-                            </div>
-                            <div class="mini-stat">
-                                <div class="date-box">
-                                    <strong>28</strong>
-                                    <span>JUN</span>
-                                </div>
-                                <div class="stat-details">
-                                    <strong>Annual Insurance</strong>
-                                    <span class="minigrey">Bills</span>
-                                </div>
-                                <span>-PHP4,800</span>
-                            </div>
-                            <div class="mini-stat">
-                                <div class="date-box">
-                                    <strong>28</strong>
-                                    <span>JUN</span>
-                                </div>
-                                <div class="stat-details">
-                                    <strong>Annual Insurance</strong>
-                                    <span class="minigrey">Bills</span>
-                                </div>
-                                <span>-PHP4,800</span>
-                            </div>
-                        </div>
-                    </aside>
-                </div>
-
-
+                <button type="button" class="modal-close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div class="content-box hidden" id="transactions">
-                <div class="transaction-headings">
-                    <h1>Transactions</h1>
-                    <div class="button-container-horizontal">
-                        <div class="full-button">
-                            <i class="fa-regular fa-calendar"></i>
-                            <span>November 2026</span>
-                            <i class="fa-solid fa-chevron-down"></i>
+            <div class="modal-body">
+                <div class="field">
+                    <label for="goal-name">Goal name</label>
+                    <input type="text" id="goal-name" value="Emergency fund">
+                </div>
+
+                <div class="field-row">
+                    <div class="field">
+                        <label for="goal-target">Target amount</label>
+                        <div class="amount-box compact">
+                            <span>₱</span>
+                            <input type="text" inputmode="decimal" id="goal-target" value="100,000">
                         </div>
-                        <div class="full-button">
-                            <span>+</span>
-                            <span>Add Transaction</span>
+                    </div>
+                    <div class="field">
+                        <label for="goal-saved">Already saved</label>
+                        <div class="amount-box compact">
+                            <span>₱</span>
+                            <input type="text" inputmode="decimal" id="goal-saved" value="20,000">
                         </div>
                     </div>
                 </div>
-                <div class="box-container-horizontal">
+
+                <div class="field">
+                    <label for="goal-date">Target date</label>
+                    <input type="date" id="goal-date" value="2027-06-30">
+                </div>
+
+                <div class="field">
+                    <span>Color</span>
+                    <div class="swatches">
+                        <input type="radio" name="goal-color" aria-label="green" value="green" style="--swatch: #22805a" checked>
+                        <input type="radio" name="goal-color" aria-label="blue" value="blue" style="--swatch: #3b6fb0">
+                        <input type="radio" name="goal-color" aria-label="purple" value="purple" style="--swatch: #7a5bb3">
+                        <input type="radio" name="goal-color" aria-label="orange" value="orange" style="--swatch: #d98a1f">
+                        <input type="radio" name="goal-color" aria-label="red" value="red" style="--swatch: #d9635b">
+                    </div>
+                </div>
+
+                <div class="goal-preview">
+                    <div class="limit-labels"><strong>Progress preview</strong><strong>20%</strong></div>
+                    <div class="percentage-bar"><div class="fill" style="width: 20%;"></div></div>
+                    <p>Save about <strong>₱11,429 a month</strong> for 7 months to reach ₱100,000 by Jun 30, 2027.</p>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel">Cancel</button>
+                    <button type="button" class="btn-add">Create goal</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="sidebar">
+        <h1>SpendWise</h1>
+        <span class="subheading">WORKSPACE</span>
+        <div class="buttons">
+            <div class="sidebar-button" id="overview-button">
+                <i class="fa-solid fa-magnifying-glass-chart"></i>
+                <p>Overview</p>
+            </div>
+            <div class="sidebar-button" id="transactions-button">
+                <i class="fa-solid fa-receipt"></i>
+                <p>Transactions</p>
+            </div>
+            <div class="sidebar-button" id="analytics-button">
+                <i class="fa-solid fa-chart-column"></i>
+                <p>Analytics</p>
+            </div>
+            <div class="sidebar-button" id="budgets-button">
+                <i class="fa-solid fa-gauge-simple-high"></i>
+                <p>Budgets</p>
+            </div>
+            <div class="sidebar-button hidden">
+                <i class="fa-solid fa-bullseye"></i>
+                <p>Savings Goals</p>
+            </div>
+            <div class="sidebar-button" id="plan-button">
+                <i class="fa-solid fa-wallet"></i>
+                <p>Plan Before Spending</p>
+            </div>
+            <div class="sidebar-button hidden">
+                <i class="fa-regular fa-lightbulb"></i>
+                <p>Insights and Alerts</p>
+            </div>
+            <div class="sidebar-button hidden">
+                <i class="fa-solid fa-briefcase"></i>
+                <p>Business Finances</p>
+            </div>
+            <span class="subheading">ACCOUNT</span>
+            <div class="sidebar-button">
+                <i class="fa-solid fa-gear"></i>
+                <p>Settings</p>
+            </div>
+        </div>
+    </div>
+    <div class="content">
+        <div class="nav">
+            <div class="workspace">
+                <i class="bg-icon fa-regular fa-user"></i>
+                <div class="workspace-details">
+                    <p>Current workspace</p>
+                    <h5>Personal Finances</h5>
+                </div>
+                <i class="fa-solid fa-chevron-down"></i>
+            </div>
+            <div class="notif-profile">
+                <i class="boxed-in fa-regular fa-bell"></i>
+                <i class="boxed-in fa-regular fa-user"></i>
+            </div>
+        </div>
+        <div class="content-box" id="overview">
+            <div class="transaction-headings">
+                <h1>Good Morning, User!</h1>
+                <div class="button-container-horizontal">
+                    <div class="full-button">
+                        <i class="fa-regular fa-calendar"></i>
+                        <span>November 2026</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                    <button type="button" class="full-button" data-open="transaction-overlay">
+                        <span>+</span>
+                        <span>Add Transaction</span>
+                    </button>
+                </div>
+            </div>
+            <div class="content-aside">
+                <div class="side-container">
+                    <div class="transaction-box-flex">
+                        <div class="financial-performance">
+                            <p>Financial performance</p>
+                            <span style="color: gray">Finally, a chart.</span>
+                            <div class="chart-box">
+                                <canvas id="finance"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="transaction-box-flex">
+                        <div class="budget">
+                            <p>Budget Status</p>
+                            <div class="budget-collection">
+                                <div class="budget-bundle">
+                                    <div class="budget-item">
+                                        <div class="date-box">
+                                            <strong>F</strong>
+                                        </div>
+                                        <div class="budget-item-details">
+                                            <strong>Food</strong>
+                                            <span>PHP 4,900 of 8,000</span>
+                                        </div>
+                                        <strong class="price">50%</strong>
+                                    </div>
+                                    <div class="percentage-bar">
+                                        <div class="fill" style="width: 50%;"></div>
+                                    </div>
+                                </div>
+                                <div class="budget-bundle">
+                                    <div class="budget-item">
+                                        <div class="date-box">
+                                            <strong>F</strong>
+                                        </div>
+                                        <div class="budget-item-details">
+                                            <strong>Food</strong>
+                                            <span>PHP 4,900 of 8,000</span>
+                                        </div>
+                                        <strong class="price">50%</strong>
+                                    </div>
+                                    <div class="percentage-bar">
+                                        <div class="fill" style="width: 50%;"></div>
+                                    </div>
+                                </div>
+                                <div class="budget-bundle">
+                                    <div class="budget-item">
+                                        <div class="date-box">
+                                            <strong>F</strong>
+                                        </div>
+                                        <div class="budget-item-details">
+                                            <strong>Food</strong>
+                                            <span>PHP 4,900 of 8,000</span>
+                                        </div>
+                                        <strong class="price">50%</strong>
+                                    </div>
+                                    <div class="percentage-bar">
+                                        <div class="fill" style="width: 50%;"></div>
+                                    </div>
+                                </div>
+                                <div class="budget-bundle">
+                                    <div class="budget-item">
+                                        <div class="date-box">
+                                            <strong>F</strong>
+                                        </div>
+                                        <div class="budget-item-details">
+                                            <strong>Food</strong>
+                                            <span>PHP 4,900 of 8,000</span>
+                                        </div>
+                                        <strong class="price">50%</strong>
+                                    </div>
+                                    <div class="percentage-bar">
+                                        <div class="fill" style="width: 50%;"></div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="transaction-box-flex">
+                        <div class="recent-transactions">
+                            <p>Recent transactions</p>
+                            <span>November 2026</span>
+                            <div class="grid-table">
+                                <div class="grid-table-item threefr">
+                                    <div class="grid-table-stat">
+                                        <i class="bg-icon nofit fa-solid fa-arrow-trend-up"></i>
+                                        <div class="stat-details">
+                                            <strong>Water Bill</strong>
+                                            <span class="minigrey">Manila Water - Utilities</span>
+                                        </div>
+                                    </div>
+                                    <p>June 24</p>
+                                    <p>-PHP 480</p>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <aside class="box-container-vertical">
                     <div class="income-box">
                         <i class="bg-icon fa-solid fa-arrow-trend-up"></i>
                         <div class="income-details">
@@ -324,288 +448,590 @@
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="transaction-box">
-                    <div class="financial-performance mini">
-                        <p>Financial performance</p>
-                        <div class="chart-box">
-                            <canvas id="finance-transaction"></canvas>
+                    <div class="income-box column">
+                        <strong>Upcoming Activity</strong>
+                        <span>Expected in the next 14 days</span>
+                        <div class="mini-stat">
+                            <div class="date-box">
+                                <strong>28</strong>
+                                <span>JUN</span>
+                            </div>
+                            <div class="stat-details">
+                                <strong>Annual Insurance</strong>
+                                <span class="minigrey">Bills</span>
+                            </div>
+                            <span>-PHP4,800</span>
+                        </div>
+                        <div class="mini-stat">
+                            <div class="date-box">
+                                <strong>28</strong>
+                                <span>JUN</span>
+                            </div>
+                            <div class="stat-details">
+                                <strong>Annual Insurance</strong>
+                                <span class="minigrey">Bills</span>
+                            </div>
+                            <span>-PHP4,800</span>
+                        </div>
+                        <div class="mini-stat">
+                            <div class="date-box">
+                                <strong>28</strong>
+                                <span>JUN</span>
+                            </div>
+                            <div class="stat-details">
+                                <strong>Annual Insurance</strong>
+                                <span class="minigrey">Bills</span>
+                            </div>
+                            <span>-PHP4,800</span>
                         </div>
                     </div>
-                    <div class="sub-box">
-                        <div class="sub-box-heading">
-                            <div class="sub-box-heading-detail">
-                                <span>Spending breakdown</span>
-                                <span style="color: gray;">By category</span>
-                            </div>
-                            <i class="bg-icon fa-solid fa-gear"></i>
-                        </div>
-                        <div class="breakdown">
-                            <div class="circle-total-spent">
-                                <span>P30K</span>
-                                <span class="minigrey">TOTAL SPENT</span>
-                            </div>
-                            <div class="breakdown-list">
-                                <div class="breakdown-item">
-                                    <div class="nubbin"></div>
-                                    <span>Housing</span>
-                                    <strong>49%</strong>
-                                </div>
-                                <div class="breakdown-item">
-                                    <div class="nubbin"></div>
-                                    <span>Housing</span>
-                                    <strong>49%</strong>
-                                </div><div class="breakdown-item">
-                                    <div class="nubbin"></div>
-                                    <span>Housing</span>
-                                    <strong>49%</strong>
-                                </div>
-                                <div class="breakdown-item">
-                                    <div class="nubbin"></div>
-                                    <span>Housing</span>
-                                    <strong>49%</strong>
-                                </div>
-                            </div>
+                </aside>
+            </div>
+
+
+        </div>
+        <div class="content-box hidden" id="transactions">
+            <div class="transaction-headings">
+                <h1>Transactions</h1>
+                <div class="button-container-horizontal">
+                    <div class="full-button">
+                        <i class="fa-regular fa-calendar"></i>
+                        <span>November 2026</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                    <button type="button" class="full-button" data-open="transaction-overlay">
+                        <span>+</span>
+                        <span>Add Transaction</span>
+                    </button>
+                </div>
+            </div>
+            <div class="box-container-horizontal">
+                <div class="income-box">
+                    <i class="bg-icon fa-solid fa-arrow-trend-up"></i>
+                    <div class="income-details">
+                        <span>Total income</span>
+                        <h3>PHP 20,000</h3>
+                        <div class="income-trend">
+                            <i class="fa-solid fa-arrow-trend-up"></i>
+                            <span>+100% vs. prior period</span>
                         </div>
                     </div>
                 </div>
-                <div class="transaction-box-flex">
-                    <div class="recent-transactions">
-                        <p>Recent transactions</p>
-                        <div class="grid-table">
-                            <div class="grid-table-headings">
-                                <p>Transaction Description</p>
-                                <p>Date</p>
-                                <p>Amount</p>
-                                <p>Payment Method</p>
-                                <p>Status</p>
+                <div class="income-box">
+                    <i class="bg-icon fa-solid fa-piggy-bank"></i>
+                    <div class="income-details">
+                        <span>Savings rate</span>
+                        <h3>7.8%</h3>
+                    </div>
+                </div>
+                <div class="income-box">
+                    <i class="bg-icon fa-solid fa-building-columns"></i>
+                    <div class="income-details">
+                        <span>Recorded balance</span>
+                        <h3>PHP 138,451</h3>
+                        <div class="income-trend">
+                            <i class="fa-solid fa-arrow-trend-up"></i>
+                            <span>+PHP30,901 net cash change</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="income-box">
+                    <i class="bg-icon fa-solid fa-arrow-trend-down"></i>
+                    <div class="income-details">
+                        <span>Total expenses</span>
+                        <h3>PHP 33,599</h3>
+                        <div class="income-trend">
+                            <i class="fa-solid fa-arrow-trend-up"></i>
+                            <span>+237.0% vs. prior period</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="transaction-box">
+                <div class="financial-performance mini">
+                    <p>Financial performance</p>
+                    <div class="chart-box">
+                        <canvas id="finance-transaction"></canvas>
+                    </div>
+                </div>
+                <div class="sub-box">
+                    <div class="sub-box-heading">
+                        <div class="sub-box-heading-detail">
+                            <span>Spending breakdown</span>
+                            <span style="color: gray;">By category</span>
+                        </div>
+                        <i class="bg-icon fa-solid fa-gear"></i>
+                    </div>
+                    <div class="breakdown">
+                        <div class="circle-total-spent">
+                            <span>P30K</span>
+                            <span class="minigrey">TOTAL SPENT</span>
+                        </div>
+                        <div class="breakdown-list">
+                            <div class="breakdown-item">
+                                <div class="nubbin"></div>
+                                <span>Housing</span>
+                                <strong>49%</strong>
                             </div>
-                            <div class="grid-table-item">
-                                <div class="grid-table-stat">
-                                    <i class="bg-icon nofit fa-solid fa-arrow-trend-up"></i>
-                                    <div class="stat-details">
-                                        <strong>Water Bill</strong>
-                                        <span class="minigrey">Manila Water - Utilities - Every month</span>
-                                    </div>
-                                </div>
-                                <p>June 24</p>
-                                <p>-PHP 480</p>
-                                <p>Credit Card</p>
-                                <div class="status">
-                                    <strong>Success</strong>
-                                </div>
-                            </div>
-                            <div class="grid-table-item">
-                                <div class="grid-table-stat">
-                                    <i class="bg-icon nofit fa-solid fa-arrow-trend-up"></i>
-                                    <div class="stat-details">
-                                        <strong>Water Bill</strong>
-                                        <span class="minigrey">Manila Water - Utilities - Every month</span>
-                                    </div>
-                                </div>
-                                <p>June 24</p>
-                                <p>-PHP 480</p>
-                                <p>Credit Card</p>
-                                <div class="status">
-                                    <strong>Success</strong>
-                                </div>
-                            </div>
-                            <div class="grid-table-item">
-                                <div class="grid-table-stat">
-                                    <i class="bg-icon nofit fa-solid fa-arrow-trend-up"></i>
-                                    <div class="stat-details">
-                                        <strong>Water Bill</strong>
-                                        <span class="minigrey">Manila Water - Utilities - Every month</span>
-                                    </div>
-                                </div>
-                                <p>June 24</p>
-                                <p>-PHP 480</p>
-                                <p>Credit Card</p>
-                                <div class="status">
-                                    <strong>Success</strong>
-                                </div>
-                            </div>
-                            <div class="grid-table-item">
-                                <div class="grid-table-stat">
-                                    <i class="bg-icon nofit fa-solid fa-arrow-trend-up"></i>
-                                    <div class="stat-details">
-                                        <strong>Water Bill</strong>
-                                        <span class="minigrey">Manila Water - Utilities - Every month</span>
-                                    </div>
-                                </div>
-                                <p>June 24</p>
-                                <p>-PHP 480</p>
-                                <p>Credit Card</p>
-                                <div class="status">
-                                    <strong>Success</strong>
-                                </div>
+                            <div class="breakdown-item">
+                                <div class="nubbin"></div>
+                                <span>Housing</span>
+                                <strong>49%</strong>
+                            </div><div class="breakdown-item">
+                            <div class="nubbin"></div>
+                            <span>Housing</span>
+                            <strong>49%</strong>
+                        </div>
+                            <div class="breakdown-item">
+                                <div class="nubbin"></div>
+                                <span>Housing</span>
+                                <strong>49%</strong>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="content-box hidden" id="analytics">
-                <div class="transaction-headings">
-                    <h1>Analytics</h1>
-                    <div class="button-container-horizontal">
-                        <div class="full-button">
-                            <i class="fa-regular fa-calendar"></i>
-                            <span>November 2026</span>
-                            <i class="fa-solid fa-chevron-down"></i>
+            <div class="transaction-box-flex">
+                <div class="recent-transactions">
+                    <p>Recent transactions</p>
+                    <div class="grid-table">
+                        <div class="grid-table-headings">
+                            <p>Transaction Description</p>
+                            <p>Date</p>
+                            <p>Amount</p>
+                            <p>Payment Method</p>
+                            <p>Status</p>
                         </div>
-                        <div class="full-button">
-                            <span>+</span>
-                            <span>Add Transaction</span>
+                        <div class="grid-table-item">
+                            <div class="grid-table-stat">
+                                <i class="bg-icon nofit fa-solid fa-arrow-trend-up"></i>
+                                <div class="stat-details">
+                                    <strong>Water Bill</strong>
+                                    <span class="minigrey">Manila Water - Utilities - Every month</span>
+                                </div>
+                            </div>
+                            <p>June 24</p>
+                            <p>-PHP 480</p>
+                            <p>Credit Card</p>
+                            <div class="status">
+                                <strong>Success</strong>
+                            </div>
+                        </div>
+                        <div class="grid-table-item">
+                            <div class="grid-table-stat">
+                                <i class="bg-icon nofit fa-solid fa-arrow-trend-up"></i>
+                                <div class="stat-details">
+                                    <strong>Water Bill</strong>
+                                    <span class="minigrey">Manila Water - Utilities - Every month</span>
+                                </div>
+                            </div>
+                            <p>June 24</p>
+                            <p>-PHP 480</p>
+                            <p>Credit Card</p>
+                            <div class="status">
+                                <strong>Success</strong>
+                            </div>
+                        </div>
+                        <div class="grid-table-item">
+                            <div class="grid-table-stat">
+                                <i class="bg-icon nofit fa-solid fa-arrow-trend-up"></i>
+                                <div class="stat-details">
+                                    <strong>Water Bill</strong>
+                                    <span class="minigrey">Manila Water - Utilities - Every month</span>
+                                </div>
+                            </div>
+                            <p>June 24</p>
+                            <p>-PHP 480</p>
+                            <p>Credit Card</p>
+                            <div class="status">
+                                <strong>Success</strong>
+                            </div>
+                        </div>
+                        <div class="grid-table-item">
+                            <div class="grid-table-stat">
+                                <i class="bg-icon nofit fa-solid fa-arrow-trend-up"></i>
+                                <div class="stat-details">
+                                    <strong>Water Bill</strong>
+                                    <span class="minigrey">Manila Water - Utilities - Every month</span>
+                                </div>
+                            </div>
+                            <p>June 24</p>
+                            <p>-PHP 480</p>
+                            <p>Credit Card</p>
+                            <div class="status">
+                                <strong>Success</strong>
+                            </div>
                         </div>
                     </div>
+                </div>
             </div>
-                <div class="box-container-horizontal">
-                    <div class="income-box">
-                        <i class="bg-icon fa-solid fa-arrow-trend-up"></i>
-                        <div class="income-details">
-                            <span>Total income</span>
-                            <h3>PHP 20,000</h3>
-                            <div class="income-trend">
-                                <i class="fa-solid fa-arrow-trend-up"></i>
-                                <span>+100% vs. prior period</span>
-                            </div>
-                        </div>
+        </div>
+        <div class="content-box hidden" id="analytics">
+            <div class="transaction-headings">
+                <h1>Analytics</h1>
+                <div class="button-container-horizontal">
+                    <div class="full-button">
+                        <i class="fa-regular fa-calendar"></i>
+                        <span>November 2026</span>
+                        <i class="fa-solid fa-chevron-down"></i>
                     </div>
-                    <div class="income-box">
-                        <i class="bg-icon fa-solid fa-piggy-bank"></i>
-                        <div class="income-details">
-                            <span>Savings rate</span>
-                            <h3>7.8%</h3>
-                        </div>
-                    </div>
-                    <div class="income-box">
-                        <i class="bg-icon fa-solid fa-building-columns"></i>
-                        <div class="income-details">
-                            <span>Recorded balance</span>
-                            <h3>PHP 138,451</h3>
-                            <div class="income-trend">
-                                <i class="fa-solid fa-arrow-trend-up"></i>
-                                <span>+PHP30,901 net cash change</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="income-box">
-                        <i class="bg-icon fa-solid fa-arrow-trend-down"></i>
-                        <div class="income-details">
-                            <span>Total expenses</span>
-                            <h3>PHP 33,599</h3>
-                            <div class="income-trend">
-                                <i class="fa-solid fa-arrow-trend-up"></i>
-                                <span>+237.0% vs. prior period</span>
-                            </div>
+                    <button type="button" class="full-button" data-open="transaction-overlay">
+                        <span>+</span>
+                        <span>Add Transaction</span>
+                    </button>
+                </div>
+            </div>
+            <div class="box-container-horizontal">
+                <div class="income-box">
+                    <i class="bg-icon fa-solid fa-arrow-trend-up"></i>
+                    <div class="income-details">
+                        <span>Total income</span>
+                        <h3>PHP 20,000</h3>
+                        <div class="income-trend">
+                            <i class="fa-solid fa-arrow-trend-up"></i>
+                            <span>+100% vs. prior period</span>
                         </div>
                     </div>
                 </div>
-                <div class="transaction-box-flex">
-                    <div class="financial-performance">
-                        <p>Financial performance</p>
-                        <span style="color: gray;">Supposedly, there is where the chart would go. IF I HAD ONE</span>
+                <div class="income-box">
+                    <i class="bg-icon fa-solid fa-piggy-bank"></i>
+                    <div class="income-details">
+                        <span>Savings rate</span>
+                        <h3>7.8%</h3>
                     </div>
                 </div>
-                <div class="grid-2fr">
-                    <div class="breakdown-box">
-                        <strong>Spending Breakdown</strong>
-                        <div class="top-category">
-                            <span>Top Spent Category: Food (62%)</span>
-                            <div class="percentage-bar">
-                                <div class="fill" style="width: 62%"></div>
-                            </div>
-                            <span class="minigrey">PHP4,960 of 8,000</span>
-                        </div>
-                        <div class="breakdown">
-                            <div class="analytics-breakdown-list">
-                                <div class="analytics-item">
-                                    <div class="analytics-stats">
-                                        <div class="grid-table-stat" style="gap: 0.25rem;">
-                                            <div class="date-box">F</div>
-                                            <div class="span-tree">
-                                                <strong>Food</strong>
-                                                <span>P4,960 spent</span>
-                                                <span>14.6% of total spending</span>
-                                            </div>
-                                        </div>
-                                        <strong>62%</strong>
-                                    </div>
-                                    <div class="percentage-bar" >
-                                        <div class="fill" style="width: 62%;"></div>
-                                    </div>
-                                </div>
-                                <div class="analytics-item">
-                                    <div class="analytics-stats">
-                                        <div class="grid-table-stat" style="gap: 0.25rem;">
-                                            <div class="date-box">F</div>
-                                            <div class="span-tree">
-                                                <strong>Food</strong>
-                                                <span>P4,960 spent</span>
-                                                <span>14.6% of total spending</span>
-                                            </div>
-                                        </div>
-                                        <strong>62%</strong>
-                                    </div>
-                                    <div class="percentage-bar" >
-                                        <div class="fill" style="width: 62%;"></div>
-                                    </div>
-                                </div>
-                            </div>
-                            <p>Chart</p>
-                        </div>
-                    </div>
-                    <div class="breakdown-box">
-                        <strong>Budget Overview</strong>
-                        <div class="top-category">
-                            <span>Overall Budget (68%)</span>
-                            <div class="percentage-bar">
-                                <div class="fill" style="width: 68%"></div>
-                            </div>
-                            <span class="minigrey">PHP34,000 of PHP50,000</span>
-                        </div>
-                        <div class="breakdown">
-                            <div class="analytics-breakdown-list">
-                                <div class="analytics-item">
-                                    <div class="analytics-stats">
-                                        <div class="grid-table-stat" style="gap: 0.25rem;">
-                                            <div class="date-box">F</div>
-                                            <div class="span-tree">
-                                                <strong>Food</strong>
-                                                <span>P4,960 spent</span>
-                                                <span>14.6% of total spending</span>
-                                            </div>
-                                        </div>
-                                        <strong>62%</strong>
-                                    </div>
-                                    <div class="percentage-bar" >
-                                        <div class="fill" style="width: 62%;"></div>
-                                    </div>
-                                </div>
-                                <div class="analytics-item">
-                                    <div class="analytics-stats">
-                                        <div class="grid-table-stat" style="gap: 0.25rem;">
-                                            <div class="date-box">F</div>
-                                            <div class="span-tree">
-                                                <strong>Food</strong>
-                                                <span>P4,960 spent</span>
-                                                <span>14.6% of total spending</span>
-                                            </div>
-                                        </div>
-                                        <strong>62%</strong>
-                                    </div>
-                                    <div class="percentage-bar" >
-                                        <div class="fill" style="width: 62%;"></div>
-                                    </div>
-                                </div>
-                            </div>
-                            <p>Chart</p>
+                <div class="income-box">
+                    <i class="bg-icon fa-solid fa-building-columns"></i>
+                    <div class="income-details">
+                        <span>Recorded balance</span>
+                        <h3>PHP 138,451</h3>
+                        <div class="income-trend">
+                            <i class="fa-solid fa-arrow-trend-up"></i>
+                            <span>+PHP30,901 net cash change</span>
                         </div>
                     </div>
                 </div>
+                <div class="income-box">
+                    <i class="bg-icon fa-solid fa-arrow-trend-down"></i>
+                    <div class="income-details">
+                        <span>Total expenses</span>
+                        <h3>PHP 33,599</h3>
+                        <div class="income-trend">
+                            <i class="fa-solid fa-arrow-trend-up"></i>
+                            <span>+237.0% vs. prior period</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="transaction-box-flex">
+                <div class="financial-performance">
+                    <p>Financial performance</p>
+                    <span style="color: gray;">Supposedly, there is where the chart would go. IF I HAD ONE</span>
+                </div>
+            </div>
+            <div class="grid-2fr">
+                <div class="breakdown-box">
+                    <strong>Spending Breakdown</strong>
+                    <div class="top-category">
+                        <span>Top Spent Category: Food (62%)</span>
+                        <div class="percentage-bar">
+                            <div class="fill" style="width: 62%"></div>
+                        </div>
+                        <span class="minigrey">PHP4,960 of 8,000</span>
+                    </div>
+                    <div class="breakdown">
+                        <div class="analytics-breakdown-list">
+                            <div class="analytics-item">
+                                <div class="analytics-stats">
+                                    <div class="grid-table-stat" style="gap: 0.25rem;">
+                                        <div class="date-box">F</div>
+                                        <div class="span-tree">
+                                            <strong>Food</strong>
+                                            <span>P4,960 spent</span>
+                                            <span>14.6% of total spending</span>
+                                        </div>
+                                    </div>
+                                    <strong>62%</strong>
+                                </div>
+                                <div class="percentage-bar" >
+                                    <div class="fill" style="width: 62%;"></div>
+                                </div>
+                            </div>
+                            <div class="analytics-item">
+                                <div class="analytics-stats">
+                                    <div class="grid-table-stat" style="gap: 0.25rem;">
+                                        <div class="date-box">F</div>
+                                        <div class="span-tree">
+                                            <strong>Food</strong>
+                                            <span>P4,960 spent</span>
+                                            <span>14.6% of total spending</span>
+                                        </div>
+                                    </div>
+                                    <strong>62%</strong>
+                                </div>
+                                <div class="percentage-bar" >
+                                    <div class="fill" style="width: 62%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <p>Chart</p>
+                    </div>
+                </div>
+                <div class="breakdown-box">
+                    <strong>Budget Overview</strong>
+                    <div class="top-category">
+                        <span>Overall Budget (68%)</span>
+                        <div class="percentage-bar">
+                            <div class="fill" style="width: 68%"></div>
+                        </div>
+                        <span class="minigrey">PHP34,000 of PHP50,000</span>
+                    </div>
+                    <div class="breakdown">
+                        <div class="analytics-breakdown-list">
+                            <div class="analytics-item">
+                                <div class="analytics-stats">
+                                    <div class="grid-table-stat" style="gap: 0.25rem;">
+                                        <div class="date-box">F</div>
+                                        <div class="span-tree">
+                                            <strong>Food</strong>
+                                            <span>P4,960 spent</span>
+                                            <span>14.6% of total spending</span>
+                                        </div>
+                                    </div>
+                                    <strong>62%</strong>
+                                </div>
+                                <div class="percentage-bar" >
+                                    <div class="fill" style="width: 62%;"></div>
+                                </div>
+                            </div>
+                            <div class="analytics-item">
+                                <div class="analytics-stats">
+                                    <div class="grid-table-stat" style="gap: 0.25rem;">
+                                        <div class="date-box">F</div>
+                                        <div class="span-tree">
+                                            <strong>Food</strong>
+                                            <span>P4,960 spent</span>
+                                            <span>14.6% of total spending</span>
+                                        </div>
+                                    </div>
+                                    <strong>62%</strong>
+                                </div>
+                                <div class="percentage-bar" >
+                                    <div class="fill" style="width: 62%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <p>Chart</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="content-box hidden" id="budgets">
+            <div class="pg-between">
+                <div>
+                    <h1>Budgets</h1>
+                    <span class="pg-subtitle">MONTHLY LIMITS AND HOW YOU ARE TRACKING</span>
+                </div>
+                <div class="button-container-horizontal">
+                    <button type="button" class="pg-button"><i class="fa-regular fa-calendar"></i> Nov 1 – 30, 2026</button>
+                    <button type="button" class="pg-button primary" data-open="budgets-overlay"><i class="fa-solid fa-plus"></i> Create budget</button>
+                </div>
+            </div>
+            <div class="pg-stats">
+                <div class="pg-card pg-stat">
+                    <i class="pg-icon fa-solid fa-wallet" style="background:#e8f0fd;color:#3b6fd0"></i>
+                    <div><small>Total budget</small><h2>₱40,000</h2><small>8 categories</small></div>
+                </div>
+                <div class="pg-card pg-stat">
+                    <i class="pg-icon fa-solid fa-arrow-trend-down" style="background:#fdf0e2;color:#d9822b"></i>
+                    <div><small>Total spent</small><h2>₱33,599</h2><small>84% of budget used</small></div>
+                </div>
+                <div class="pg-card pg-stat">
+                    <i class="pg-icon fa-solid fa-house" style="background:#e2f4ea;color:#2f7a59"></i>
+                    <div><small>Remaining</small><h2>₱6,401</h2><small>15 days left in the month</small></div>
+                </div>
+                <div class="pg-card pg-stat">
+                    <i class="pg-icon fa-solid fa-triangle-exclamation" style="background:#fde8e8;color:#d64545"></i>
+                    <div><small>Near or at limit</small><h2>3</h2><small>Housing, Food, Health</small></div>
+                </div>
+            </div>
+            <div class="pg-budget-layout">
+                <div class="pg-card">
+                    <div class="pg-between">
+                        <div><strong>Budget by category</strong><br><small>Spent versus monthly limit, Nov 2026</small></div>
+                        <button type="button" class="pg-link" data-open="budgets-overlay">Manage categories</button>
+                    </div>
+                    <div class="pg-cat">
+                        <span class="pg-letter" style="background:#2f7a59">H</span>
+                        <div>
+                            <div class="pg-between"><strong>Housing</strong><span><strong>₱12,000</strong> of ₱12,000</span></div>
+                            <div class="pg-bar"><div style="width:100%;background:#d64545"></div></div>
+                        </div>
+                        <div class="pg-status"><strong>100%</strong><span class="pg-tag bad">At limit</span></div>
+                        <button type="button" class="pg-button" data-open="budgets-overlay">Edit</button>
+                    </div>
+                    <div class="pg-cat">
+                        <span class="pg-letter" style="background:#5b8def">F</span>
+                        <div>
+                            <div class="pg-between"><strong>Food</strong><span><strong>₱7,360</strong> of ₱8,000</span></div>
+                            <div class="pg-bar"><div style="width:92%;background:#e0a030"></div></div>
+                        </div>
+                        <div class="pg-status"><strong>92%</strong><span class="pg-tag warn">Near limit</span></div>
+                        <button type="button" class="pg-button" data-open="budgets-overlay">Edit</button>
+                    </div>
+                    <div class="pg-cat">
+                        <span class="pg-letter" style="background:#e0a030">S</span>
+                        <div>
+                            <div class="pg-between"><strong>Shopping</strong><span><strong>₱3,600</strong> of ₱4,500</span></div>
+                            <div class="pg-bar"><div style="width:80%;background:#2f7a59"></div></div>
+                        </div>
+                        <div class="pg-status"><strong>80%</strong><span class="pg-tag good">On track</span></div>
+                        <button type="button" class="pg-button" data-open="budgets-overlay">Edit</button>
+                    </div>
+                    <div class="pg-cat">
+                        <span class="pg-letter" style="background:#d6618a">D</span>
+                        <div>
+                            <div class="pg-between"><strong>Dining</strong><span><strong>₱2,980</strong> of ₱4,000</span></div>
+                            <div class="pg-bar"><div style="width:75%;background:#2f7a59"></div></div>
+                        </div>
+                        <div class="pg-status"><strong>75%</strong><span class="pg-tag good">On track</span></div>
+                        <button type="button" class="pg-button" data-open="budgets-overlay">Edit</button>
+                    </div>
+                    <div class="pg-cat">
+                        <span class="pg-letter" style="background:#7b5cd6">T</span>
+                        <div>
+                            <div class="pg-between"><strong>Transportation</strong><span><strong>₱2,250</strong> of ₱3,500</span></div>
+                            <div class="pg-bar"><div style="width:64%;background:#2f7a59"></div></div>
+                        </div>
+                        <div class="pg-status"><strong>64%</strong><span class="pg-tag good">On track</span></div>
+                        <button type="button" class="pg-button" data-open="budgets-overlay">Edit</button>
+                    </div>
+                    <div class="pg-cat">
+                        <span class="pg-letter" style="background:#35a7b8">U</span>
+                        <div>
+                            <div class="pg-between"><strong>Utilities</strong><span><strong>₱2,150</strong> of ₱3,000</span></div>
+                            <div class="pg-bar"><div style="width:72%;background:#2f7a59"></div></div>
+                        </div>
+                        <div class="pg-status"><strong>72%</strong><span class="pg-tag good">On track</span></div>
+                        <button type="button" class="pg-button" data-open="budgets-overlay">Edit</button>
+                    </div>
+                    <div class="pg-cat">
+                        <span class="pg-letter" style="background:#e07b39">E</span>
+                        <div>
+                            <div class="pg-between"><strong>Entertainment</strong><span><strong>₱1,100</strong> of ₱2,500</span></div>
+                            <div class="pg-bar"><div style="width:44%;background:#2f7a59"></div></div>
+                        </div>
+                        <div class="pg-status"><strong>44%</strong><span class="pg-tag good">On track</span></div>
+                        <button type="button" class="pg-button" data-open="budgets-overlay">Edit</button>
+                    </div>
+                    <div class="pg-cat">
+                        <span class="pg-letter" style="background:#6b7a90">H</span>
+                        <div>
+                            <div class="pg-between"><strong>Health</strong><span><strong>₱2,159</strong> of ₱2,500</span></div>
+                            <div class="pg-bar"><div style="width:86%;background:#e0a030"></div></div>
+                        </div>
+                        <div class="pg-status"><strong>86%</strong><span class="pg-tag warn">Near limit</span></div>
+                        <button type="button" class="pg-button" data-open="budgets-overlay">Edit</button>
+                    </div>
+                </div>
+                <div class="pg-column">
+                    <div class="pg-card">
+                        <strong>Allocation</strong>
+                        <small>How the ₱40,000 is split</small>
+                        <div class="pg-donut" style="background:conic-gradient(white 0.0% 0.4%, #2f7a59 0.4% 30.0%, white 30.0% 30.4%, #5b8def 30.4% 50.0%, white 50.0% 50.4%, #e0a030 50.4% 61.3%, white 61.3% 61.7%, #d6618a 61.7% 71.3%, white 71.3% 71.7%, #7b5cd6 71.7% 80.1%, white 80.1% 80.5%, #35a7b8 80.5% 87.6%, white 87.6% 88.0%, #e07b39 88.0% 93.8%, white 93.8% 94.2%, #6b7a90 94.2% 100.0%)">
+                            <div><strong>₱40K</strong><small>per month</small></div>
+                        </div>
+                        <ul class="pg-legend">
+                            <li><i style="background:#2f7a59"></i>Housing<span>30%</span></li>
+                            <li><i style="background:#5b8def"></i>Food<span>20%</span></li>
+                            <li><i style="background:#e0a030"></i>Shopping<span>11.3%</span></li>
+                            <li><i style="background:#d6618a"></i>Dining<span>10%</span></li>
+                            <li><i style="background:#7b5cd6"></i>Transportation<span>8.8%</span></li>
+                            <li><i style="background:#35a7b8"></i>Utilities<span>7.5%</span></li>
+                            <li><i style="background:#e07b39"></i>Entertainment<span>6.3%</span></li>
+                            <li><i style="background:#6b7a90"></i>Health<span>6.3%</span></li>
+                        </ul>
+                    </div>
+                    <div class="pg-card">
+                        <div class="pg-between"><strong>Budget alerts</strong><button type="button" class="pg-link">View all</button></div>
+                        <div class="pg-alert"><span class="pg-tag bad">Food</span><p><strong>92% used.</strong> ₱640 left for the next 15 days.</p></div>
+                        <div class="pg-alert"><span class="pg-tag warn">Health</span><p><strong>86% used.</strong> Pharmacy and checkup costs added this week.</p></div>
+                        <div class="pg-alert"><span class="pg-tag good">Dining</span><p><strong>75% used</strong> and trending ₱400 under last month.</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="content-box hidden" id="plan">
+            <div class="pg-between">
+                <div>
+                    <h1>Plan Before Spending</h1>
+                    <span class="pg-subtitle">CHECK THE IMPACT OF A PURCHASE BEFORE YOU MAKE IT</span>
+                </div>
+                <button type="button" class="pg-button">Saved plans (4)</button>
+            </div>
+            <div class="pg-two">
+                <div class="pg-card pg-form">
+                    <div>
+                        <strong>What are you planning to buy?</strong>
+                        <p>Enter the details and we will test it against your budgets and goals.</p>
+                    </div>
+                    <label>Item or expense<input type="text" value="Laptop upgrade"></label>
+                    <div class="pg-two">
+                        <label>Amount (₱)<input type="text" inputmode="decimal" value="42,000"></label>
+                        <label>Category<select><option>Shopping</option><option>Food</option><option>Dining</option><option>Transportation</option><option>Entertainment</option><option>Other</option></select></label>
+                        <label>Planned date<input type="date" value="2026-12-20"></label>
+                        <label>Payment method<select><option>Credit Card</option><option>Debit Card</option><option>Cash</option><option>E-Wallet</option><option>Bank Transfer</option></select></label>
+                    </div>
+                    <div>
+                        <span>Pay with</span>
+                        <div class="pg-pay">
+                            <label><input type="radio" name="pay-with" value="1" checked><span>Lump sum</span></label>
+                            <label><input type="radio" name="pay-with" value="3"><span>3 months</span></label>
+                            <label><input type="radio" name="pay-with" value="6"><span>6 months</span></label>
+                            <label><input type="radio" name="pay-with" value="12"><span>12 months</span></label>
+                        </div>
+                    </div>
+                    <button type="button" class="pg-button primary">Run the check</button>
+                </div>
+                <div class="pg-column">
+                    <div class="pg-card pg-verdict">
+                        <i class="pg-icon fa-solid fa-triangle-exclamation"></i>
+                        <div>
+                            <strong>Affordable, with trade-offs</strong> <span class="pg-tag warn">Caution</span>
+                            <p>Paying ₱42,000 in one go would use 33% of your balance and put Shopping at 1,167% of its monthly limit. Spreading it over 6 months keeps every category within range.</p>
+                        </div>
+                    </div>
+                    <div class="pg-card">
+                        <div><strong>Impact on your month</strong><br><small>Lump sum vs. 6-month plan</small></div>
+                        <div class="pg-between"><strong>Shopping budget</strong><small>₱4,500 limit</small></div>
+                        <div class="pg-impact"><small>Lump sum</small><div class="pg-bar"><div style="width:100%;background:#d64545"></div></div><strong>1,167%</strong></div>
+                        <div class="pg-impact"><small>6 months</small><div class="pg-bar"><div style="width:32%;background:#2f7a59"></div></div><strong>156%</strong></div>
+                        <div class="pg-between"><strong>Overall budget</strong><small>₱40,000 limit</small></div>
+                        <div class="pg-impact"><small>Lump sum</small><div class="pg-bar"><div style="width:100%;background:#d64545"></div></div><strong>189%</strong></div>
+                        <div class="pg-impact"><small>6 months</small><div class="pg-bar"><div style="width:100%;background:#2f7a59"></div></div><strong>101%</strong></div>
+                        <div class="pg-between"><strong>Savings rate</strong><small>currently 7.8%</small></div>
+                        <div class="pg-impact"><small>Lump sum</small><div class="pg-bar"><div style="width:12%;background:#d64545"></div></div><strong>-25%</strong></div>
+                        <div class="pg-impact"><small>6 months</small><div class="pg-bar"><div style="width:62%;background:#2f7a59"></div></div><strong>4.1%</strong></div>
+                    </div>
+                    <div class="pg-two">
+                        <div class="pg-card">
+                            <strong>Balance after purchase</strong>
+                            <div class="pg-line"><span>Current balance</span><strong>₱138,451</strong></div>
+                            <div class="pg-line"><span>Lump sum</span><strong>₱96,451</strong></div>
+                            <div class="pg-line"><span>6-month plan</span><strong>₱131,451 (₱7,000/mo)</strong></div>
+                        </div>
+                        <div class="pg-card">
+                            <strong>Effect on goals</strong>
+                            <div class="pg-line"><span>Emergency fund</span><strong>No change</strong></div>
+                            <div class="pg-line"><span>Siargao trip</span><strong>Delayed 2 months</strong></div>
+                            <div class="pg-line"><span>Laptop upgrade</span><strong>Funded now</strong></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-    </div>
+</div>
 </body>
 <script type="module" src="index.js"></script>
 </html>
